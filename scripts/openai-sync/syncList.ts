@@ -160,11 +160,6 @@ const PluginList: PluginItem[] = [
     tags: ['domain', 'search'],
   },
   {
-    manifest: 'https://nba-gpt-prod.onrender.com/.well-known/ai-plugin.json',
-    path: 'nba-stats',
-    tags: ['sports', 'basketball', 'nba'],
-  },
-  {
     manifest: 'https://vcaption.maila.ai/.well-known/ai-plugin.json',
     path: 'video-captions',
     tags: ['video-to-text', 'youtube'],
