@@ -3,8 +3,8 @@ import {
   PluginErrorType,
   PluginRequestPayload,
   createHeadersWithPluginSettings,
-} from '@sperax/chat-plugin-sdk';
-import { SPERAXOS_PLUGIN_SETTINGS } from '@sperax/chat-plugin-sdk/lib/request';
+  SPERAX_PLUGIN_SETTINGS,
+} from '@sperax/plugin-sdk';
 import { createGatewayOnEdgeRuntime } from '@sperax/chat-plugins-gateway';
 // @ts-ignore
 import SwaggerClient from 'swagger-client';
@@ -133,7 +133,7 @@ describe('createGatewayOnEdgeRuntime', () => {
       const data = await response.json();
       expect(response.status).toBe(200);
       expect(data).toEqual({
-        headers: { [SPERAXOS_PLUGIN_SETTINGS]: JSON.stringify(config) },
+        headers: { [SPERAX_PLUGIN_SETTINGS]: JSON.stringify(config) },
       });
     });
   });
@@ -209,7 +209,7 @@ describe('createGatewayOnEdgeRuntime', () => {
         body: {
           identifier: 'unknown-plugin',
           message:
-            "[gateway] plugin 'unknown-plugin' is not found，please check the plugin list in https://test-market-index-url.com, or create an issue to [sperax-os-plugins](https://github.com/sperax/sperax-os-plugins/issues)",
+            "[gateway] plugin 'unknown-plugin' is not found，please check the plugin list in https://test-market-index-url.com, or create an issue to [AI-Plugin-Marketplace-SDK](https://github.com/Sperax/AI-Plugin-Marketplace-SDK/issues)",
         },
         errorType: 'PluginMetaNotFound',
       });

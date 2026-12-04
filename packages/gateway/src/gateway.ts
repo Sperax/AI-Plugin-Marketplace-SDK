@@ -17,6 +17,8 @@ import { OPENAPI_REQUEST_BODY_KEY } from '@sperax/plugin-sdk/openapi';
 // @ts-ignore
 import SwaggerClient from 'swagger-client';
 
+import { UnsafeUrlError, assertPublicHttpUrl, guardedFetch } from './ssrf';
+
 export const DEFAULT_PLUGINS_INDEX_URL = 'https://plugin.delivery';
 
 type IValidator = (schema: Schema, value: any) => { errors?: any; valid: boolean };
@@ -28,6 +30,12 @@ export interface GatewayOptions {
    * @default https://plugin.delivery
    */
   pluginsIndexUrl?: string;
+  /**
+   * Allow requests to loopback, private network and link local addresses. By default the
+   * gateway refuses them so callers cannot use it to reach internal services (SSRF).
+   * @default false
+   */
+  allowPrivateNetworks?: boolean;
 }
 
 export interface GatewaySuccessResponse {
@@ -44,6 +52,7 @@ export class Gateway {
   private pluginIndexUrl = DEFAULT_PLUGINS_INDEX_URL;
   private _validator: IValidator | undefined;
   private defaultPluginSettings: Record<string, Record<string, any>> = {};
+  private allowPrivateNetworks = false;
 
   constructor(options?: GatewayOptions) {
     if (options?.pluginsIndexUrl) {
@@ -52,6 +61,10 @@ export class Gateway {
 
     if (options?.defaultPluginSettings) {
       this.defaultPluginSettings = options.defaultPluginSettings;
+    }
+
+    if (options?.allowPrivateNetworks) {
+      this.allowPrivateNetworks = true;
     }
 
     if (options?.Validator) {
@@ -65,6 +78,39 @@ export class Gateway {
 
   private createErrorResponse = (errorType: IPluginErrorType | string, body?: string | object) => {
     throw { body, errorType, success: false };
+  };
+
+  private get urlGuard() {
+    return { allowPrivateNetworks: this.allowPrivateNetworks };
+  }
+
+  /** Throws a BadRequest gateway error when the url is not safe to request. */
+  private assertSafeUrl(url: string) {
+    try {
+      assertPublicHttpUrl(url, this.urlGuard);
+    } catch (error) {
+      if (error instanceof UnsafeUrlError) {
+        return this.createErrorResponse(PluginErrorType.BadRequest, {
+          message: error.message,
+          url,
+        });
+      }
+      throw error;
+    }
+  }
+
+  private safeFetch = async (url: string, init?: RequestInit) => {
+    try {
+      return await guardedFetch(url, init, this.urlGuard);
+    } catch (error) {
+      if (error instanceof UnsafeUrlError) {
+        return this.createErrorResponse(PluginErrorType.BadRequest, {
+          message: error.message,
+          url,
+        });
+      }
+      throw error;
+    }
   };
 
   private async validate(schema: Schema, value: any) {
@@ -98,11 +144,14 @@ export class Gateway {
       const marketIndexUrl = indexUrl ?? this.pluginIndexUrl;
       // ==========  3. 获取插件市场索引 ========== //
 
+      this.assertSafeUrl(marketIndexUrl);
+
       let marketIndex: SperaxOSPluginsMarketIndex | undefined;
       try {
-        const indexRes = await fetch(marketIndexUrl);
+        const indexRes = await this.safeFetch(marketIndexUrl);
         marketIndex = await indexRes.json();
       } catch (error) {
+        if ((error as GatewayErrorResponse).errorType) throw error;
         console.error(error);
         marketIndex = undefined;
       }
@@ -150,7 +199,7 @@ export class Gateway {
       if (!pluginMeta)
         return this.createErrorResponse(PluginErrorType.PluginMetaNotFound, {
           identifier,
-          message: `[gateway] plugin '${identifier}' is not found，please check the plugin list in ${marketIndexUrl}, or create an issue to [sperax-plugins](https://github.com/nirholas/plugin.delivery/issues)`,
+          message: `[gateway] plugin '${identifier}' is not found，please check the plugin list in ${marketIndexUrl}, or create an issue to [AI-Plugin-Marketplace-SDK](https://github.com/Sperax/AI-Plugin-Marketplace-SDK/issues)`,
         });
 
       const metaParseResult = pluginMetaSchema.safeParse(pluginMeta);
@@ -164,10 +213,13 @@ export class Gateway {
       // ==========  5. 校验插件 manifest 完备性 ========== //
 
       // 获取插件的 manifest
+      this.assertSafeUrl(pluginMeta.manifest);
+
       try {
-        const pluginRes = await fetch(pluginMeta.manifest);
+        const pluginRes = await this.safeFetch(pluginMeta.manifest);
         manifest = (await pluginRes.json()) as SperaxOSPluginManifest;
       } catch (error) {
+        if ((error as GatewayErrorResponse).errorType) throw error;
         console.error(error);
         manifest = undefined;
       }
@@ -219,7 +271,14 @@ export class Gateway {
       });
 
     if (args) {
-      const params = JSON.parse(args!);
+      let params;
+      try {
+        params = JSON.parse(args);
+      } catch {
+        return this.createErrorResponse(PluginErrorType.BadRequest, {
+          message: '[gateway] arguments is not valid JSON',
+        });
+      }
       const { valid, errors } = await this.validate(api.parameters as any, params);
 
       if (!valid)
@@ -250,7 +309,7 @@ export class Gateway {
         message: '[plugin] missing api url',
       });
 
-    const response = await fetch(api.url, {
+    const response = await this.safeFetch(api.url, {
       body: args,
       headers: createHeadersWithPluginSettings(settings),
       method: 'POST',
@@ -314,9 +373,16 @@ export class Gateway {
       // }
     }
 
+    this.assertSafeUrl(manifest.openapi as string);
+
     let client;
     try {
-      client = await SwaggerClient({ authorizations, url: manifest.openapi });
+      client = await SwaggerClient({
+        authorizations,
+        url: manifest.openapi,
+        // every spec fetch and every API call (including redirects) goes through the guard
+        userFetch: (url: string, init: RequestInit) => guardedFetch(url, init, this.urlGuard),
+      });
     } catch (error) {
       return this.createErrorResponse(PluginErrorType.PluginOpenApiInitError, {
         error: error,
@@ -325,7 +391,14 @@ export class Gateway {
       });
     }
 
-    const requestParams = JSON.parse(args || '{}');
+    let requestParams;
+    try {
+      requestParams = JSON.parse(args || '{}');
+    } catch {
+      return this.createErrorResponse(PluginErrorType.BadRequest, {
+        message: '[gateway] arguments is not valid JSON',
+      });
+    }
     const { [OPENAPI_REQUEST_BODY_KEY]: requestBody, ...parameters } = requestParams;
 
     try {
@@ -339,7 +412,6 @@ export class Gateway {
 
         return this.createErrorResponse(PluginErrorType.PluginGatewayError, {
           apiName,
-          authorizations,
           error: (error as Error).message,
           message:
             '[plugin] there are problem with sending openapi request, please contact with Sperax Team',

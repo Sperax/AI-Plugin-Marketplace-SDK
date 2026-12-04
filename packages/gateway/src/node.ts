@@ -9,7 +9,7 @@ import Ajv from 'ajv';
 
 import { Gateway, GatewayErrorResponse, GatewayOptions } from './gateway';
 
-export type NodeRuntimeGatewayOptions = Pick<GatewayOptions, 'pluginsIndexUrl'>;
+export type NodeRuntimeGatewayOptions = Pick<GatewayOptions, 'allowPrivateNetworks' | 'pluginsIndexUrl'>;
 
 export const createGatewayOnNodeRuntime = (options: NodeRuntimeGatewayOptions = {}) => {
   const gateway = new Gateway({
@@ -38,7 +38,16 @@ export const createGatewayOnNodeRuntime = (options: NodeRuntimeGatewayOptions = 
 
     let requestPayload = req.body as PluginRequestPayload | string;
     if (typeof requestPayload === 'string') {
-      requestPayload = JSON.parse(requestPayload) as PluginRequestPayload;
+      try {
+        requestPayload = JSON.parse(requestPayload) as PluginRequestPayload;
+      } catch {
+        res.status(PluginErrorType.BadRequest).send({
+          body: { message: '[gateway] request body is not valid JSON' },
+          errorType: PluginErrorType.BadRequest,
+        });
+
+        return;
+      }
     }
 
     const settings = getPluginSettingsFromHeaders(req.headers as any);

@@ -1,4 +1,4 @@
-import { PluginRequestPayload } from '@sperax/chat-plugin-sdk';
+import { PluginRequestPayload } from '@sperax/plugin-sdk';
 import { Gateway } from '@sperax/chat-plugins-gateway';
 import Ajv from 'ajv';
 // @ts-ignore
@@ -44,7 +44,7 @@ describe('Gateway', () => {
         arguments: '{}',
         identifier: 'mock-weather',
         manifest: {
-          $schema: '../node_modules/@sperax/chat-plugin-sdk/schema.json',
+          $schema: '../node_modules/@sperax/plugin-sdk/schema.json',
           api: [
             {
               description: 'Get weather forecast for a location',
@@ -103,7 +103,7 @@ describe('Gateway', () => {
         arguments: '{"city":"new-york"}',
         identifier: 'mock-weather',
         manifest: {
-          $schema: '../node_modules/@sperax/chat-plugin-sdk/schema.json',
+          $schema: '../node_modules/@sperax/plugin-sdk/schema.json',
           api: [
             {
               description: 'Get weather for a specific city',

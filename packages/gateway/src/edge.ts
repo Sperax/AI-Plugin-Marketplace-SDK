@@ -26,7 +26,14 @@ export const createGatewayOnEdgeRuntime = (options: EdgeRuntimeGatewayOptions = 
         message: '[gateway] only allow POST method',
       });
 
-    const requestPayload = (await req.json()) as PluginRequestPayload;
+    let requestPayload: PluginRequestPayload;
+    try {
+      requestPayload = (await req.json()) as PluginRequestPayload;
+    } catch {
+      return createErrorResponse(PluginErrorType.BadRequest, {
+        message: '[gateway] request body is not valid JSON',
+      });
+    }
     const settings = getPluginSettingsFromRequest(req);
 
     try {
@@ -39,7 +46,7 @@ export const createGatewayOnEdgeRuntime = (options: EdgeRuntimeGatewayOptions = 
         const err = error as Error;
         console.error(err.stack);
         return createErrorResponse(PluginErrorType.PluginGatewayError, {
-          stack: err.stack,
+          message: '[gateway] unexpected gateway error',
         });
       }
       return createErrorResponse(errorType, body);
