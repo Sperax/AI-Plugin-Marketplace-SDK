@@ -11,7 +11,7 @@ plugin.delivery is an open-source project by nirholas. AI plugin marketplace. SD
 - URL: https://github.com/nirholas/plugin.delivery
 - Language: TypeScript
 - License: MIT
-- Author: nirholas
+- Author: Sperax
 
 ## Contributing
 
