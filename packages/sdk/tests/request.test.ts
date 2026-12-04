@@ -3,7 +3,7 @@ import {
   createHeadersWithPluginSettings,
   getPluginSettingsFromHeaders,
   getPluginSettingsFromRequest,
-} from '@sperax/chat-plugin-sdk';
+} from '@sperax/plugin-sdk';
 import { describe, expect, it } from 'vitest';
 
 describe('getPluginSettingsFromRequest', () => {

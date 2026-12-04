@@ -2,7 +2,7 @@ import {
   PluginPayload,
   speraxOS,
   useOnStandalonePluginInit,
-} from '@sperax/chat-plugin-sdk/client';
+} from '@sperax/plugin-sdk/client';
 import { renderHook } from '@testing-library/react';
 import { Mock, beforeEach, describe, expect, it, vi } from 'vitest';
 

@@ -14,9 +14,9 @@
     "skipLibCheck": true,
     "strict": true,
     "paths": {
-      "@sperax/chat-plugin-sdk": ["./src"],
-      "@sperax/chat-plugin-sdk/client": ["./src/client"],
-      "@sperax/chat-plugin-sdk/openapi": ["./src/openapi"]
+      "@sperax/plugin-sdk": ["./src"],
+      "@sperax/plugin-sdk/client": ["./src/client"],
+      "@sperax/plugin-sdk/openapi": ["./src/openapi"]
     },
     "types": ["vitest/globals"]
   },

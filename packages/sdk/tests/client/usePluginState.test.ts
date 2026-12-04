@@ -1,4 +1,4 @@
-import { speraxOS, usePluginState } from '@sperax/chat-plugin-sdk/client';
+import { speraxOS, usePluginState } from '@sperax/plugin-sdk/client';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
