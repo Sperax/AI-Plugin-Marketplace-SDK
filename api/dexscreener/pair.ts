@@ -20,7 +20,7 @@ export default async function handler(req: Request) {
     }
 
     const response = await fetch(
-      `https://api.dexscreener.com/latest/dex/pairs/${chainId}/${pairAddress}`,
+      `https://api.dexscreener.com/latest/dex/pairs/${encodeURIComponent(chainId)}/${encodeURIComponent(pairAddress)}`,
       { headers: { 'Accept': 'application/json' } }
     );
     const data = await response.json();

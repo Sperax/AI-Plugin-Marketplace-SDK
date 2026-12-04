@@ -20,7 +20,7 @@ export default async function handler(req: Request) {
     }
 
     const response = await fetch(
-      `https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(ids)}&vs_currencies=${vs_currencies}&include_24hr_change=true&include_market_cap=true`,
+      `https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(ids)}&vs_currencies=${encodeURIComponent(vs_currencies)}&include_24hr_change=true&include_market_cap=true`,
       { headers: { 'Accept': 'application/json' } }
     );
     const data = await response.json();

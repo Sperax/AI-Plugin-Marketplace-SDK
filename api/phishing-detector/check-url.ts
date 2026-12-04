@@ -14,28 +14,14 @@ export default async function handler(req: Request) {
     });
   }
 
-  try {
-    const body = await req.json();
-    
-    // TODO: Implement checkURL logic here
-    // Fetch from external API and return processed data
-    
-    const result = {
-      success: true,
-      data: null,
-      message: 'checkURL - implementation pending',
-      params: body
-    };
-
-    return new Response(JSON.stringify(result), {
-      headers: { 'Content-Type': 'application/json' },
-    });
-  } catch (error) {
-    return new Response(JSON.stringify({ 
-      error: error instanceof Error ? error.message : 'Server error' 
-    }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
+  // No data source is wired up for checkURL yet. Answer 501 instead of a successful empty
+  // result so callers (and the models behind them) never read "no data" as "all clear".
+  return new Response(
+    JSON.stringify({
+      success: false,
+      error: 'Not implemented',
+      message: 'checkURL has no data source behind it yet, so it cannot return results.',
+    }),
+    { headers: { 'Content-Type': 'application/json' }, status: 501 },
+  );
 }

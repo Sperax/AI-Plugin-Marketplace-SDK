@@ -26,7 +26,7 @@ export default async function handler(req: Request) {
     }
 
     // The Graph Gateway endpoint
-    const endpoint = `https://gateway.thegraph.com/api/subgraphs/id/${subgraphId}`;
+    const endpoint = `https://gateway.thegraph.com/api/subgraphs/id/${encodeURIComponent(subgraphId)}`;
 
     // Note: Requires API key for production use
     return new Response(JSON.stringify({
