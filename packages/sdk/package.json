@@ -2,7 +2,13 @@
   "name": "@sperax/plugin-sdk",
   "version": "1.0.0",
   "description": "SperaxOS Plugin SDK - Build plugins for SperaxOS",
-  "keywords": ["sperax", "speraxos", "sdk", "plugin", "chat-plugin"],
+  "keywords": [
+    "sperax",
+    "speraxos",
+    "sdk",
+    "plugin",
+    "chat-plugin"
+  ],
   "homepage": "https://github.com/nirholas/plugin.delivery",
   "repository": {
     "type": "git",
@@ -34,7 +40,8 @@
   },
   "scripts": {
     "build": "tsc",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@apidevtools/swagger-parser": "^10.1.0",
@@ -48,7 +55,13 @@
     "react": ">=18"
   },
   "devDependencies": {
+    "@testing-library/react": "^16.3.0",
     "@types/react": "^18",
-    "typescript": "^5.7.3"
+    "@types/react-dom": "^18",
+    "jsdom": "^26.1.0",
+    "react": "^18",
+    "react-dom": "^18",
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.12"
   }
 }
